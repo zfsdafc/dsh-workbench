@@ -1,0 +1,6 @@
+# dsh-workbench: a local status, task and evidence console for AI-assisted projects in DSH.
+# No external process is started, executed or controlled by this bundle.
+- insert:
+    - id: dsh-workbench
+      name: dsh-workbench
+      config: {}

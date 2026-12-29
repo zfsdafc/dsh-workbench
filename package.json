@@ -1,0 +1,65 @@
+{
+  "name": "dsh-workbench",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Local status and task console plugin for DeepSeek Harness: projects, tasks, evidence and confirmation-based chat handoff.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zfsdafc/dsh-workbench.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zfsdafc/dsh-workbench/issues"
+  },
+  "homepage": "https://github.com/zfsdafc/dsh-workbench#readme",
+  "scripts": {
+    "test": "node tests/acceptance.mjs"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "workbench",
+    "task-tracking"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "bin",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22.12",
+    "dsh": ">=0.1.7-alpha.1 <0.4.0-0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": ">=0.1.7-alpha.1 <0.4.0-0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh": {
+      "optional": true
+    }
+  }
+}

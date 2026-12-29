@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH Workbench",
+    "description": "A local status and task console for DeepSeek Harness and other AI-assisted projects. It shows what the agent is working on, which tasks are blocked, and what evidence exists, and supports checked handoffs between GPT conversations. A generic, opt-in browser bridge is reported when present; no external process is started or controlled by this bundle.",
+    "detail": "docs/DETAIL.md"
+  }
+}
