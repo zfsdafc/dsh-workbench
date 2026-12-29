@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "工作台",
-    "description": "面向 DeepSeek Harness 与通用 AI 研发项目的本地状态与任务工作台。展示 Agent 当前在做什么、哪些任务被阻塞、有哪些证据，支持带确认的 GPT 对话交接。可选的浏览器桥接未自带；本插件不会启动或控制任何外部程序。",
+    "title": "DSH Workbench",
+    "description": "A local status and task console for DeepSeek Harness and other AI-assisted projects. It shows what the agent is working on, which tasks are blocked, and what evidence exists, and supports checked handoffs between GPT conversations. A generic, opt-in browser bridge is reported when present; no external process is started or controlled by this bundle.",
     "detail": "docs/DETAIL.md"
   }
 }

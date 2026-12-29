@@ -91,17 +91,17 @@ function seedIfEmpty() {
     try { if (fs.existsSync(e[3])) sha = crypto.createHash('sha256').update(fs.readFileSync(e[3])).digest('hex') } catch { /* reference only */ }
     insE.run(e[0], e[1], e[2], e[3], sha, e[4], st)
   }
-  store.addEvent('workbench_seeded', '初始项目、任务、对话和技术问题已登记', { actor: 'Harness' })
+  store.addEvent('workbench_seeded', 'Initial projects, tasks, conversations and issues registered', { actor: 'Harness' })
   out({ ok: true, seeded: true, db: store.dbPath })
 }
 
 try {
   if (cmd === 'help' || cmd === '--help' || cmd === '-h') {
-    console.log(`工作台命令
+    console.log(`Workbench commands
   node workbenchctl.mjs seed
-  node workbenchctl.mjs status --phase <阶段> --doing <正在做> --goal <目标> --blocker <阻塞> --jobs <后台任务> --next <下一步>
+  node workbenchctl.mjs status --phase <stage> --doing <doing> --goal <goal> --blocker <blocker> --jobs <background jobs> --next <next step>
   node workbenchctl.mjs list
-  node workbenchctl.mjs conv-add --title <标题> --url <链接> --notes <备注>
+  node workbenchctl.mjs conv-add --title <title> --url <url> --notes <notes>
   node workbenchctl.mjs switch <id>
   node workbenchctl.mjs confirm <id>
   node workbenchctl.mjs archive <id>
@@ -129,7 +129,7 @@ try {
   } else if (cmd === 'conv-add') {
     out(store.addConversation({
       title: getOpt('title'), url: getOpt('url'),
-      notes: getOpt('notes'), account_label: getOpt('account', '默认账号'), platform: getOpt('platform', 'ChatGPT'), role: getOpt('role', '设计'),
+      notes: getOpt('notes'), account_label: getOpt('account', 'Default account'), platform: getOpt('platform', 'ChatGPT'), role: getOpt('role', 'Design'),
     }))
   } else if (cmd === 'switch') {
     out(store.switchConversation(argAt(0)))
@@ -150,14 +150,14 @@ try {
     try { if (fs.existsSync(filePath)) sha = crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex') } catch { /* reference only */ }
     store.db.prepare('INSERT INTO evidence (id,task_id,title,path,sha256,status,created_at) VALUES (?,?,?,?,?,?,?)')
       .run(id, taskId, title, filePath, sha, 'reference', now())
-    store.addEvent('evidence_added', `登记证据：${title}`, { subject: id })
+    store.addEvent('evidence_added', `Evidence registered: ${title}`, { subject: id })
     out({ id, task_id: taskId, title, path: filePath, sha256: sha })
   } else if (cmd === 'backup') {
     const target = argAt(0, '') || path.join(store.dirs.backups, `workbench-${stampCompact()}.db`)
     out(store.backupTo(target))
   } else if (cmd === 'restore') {
     const source = argAt(0, '')
-    if (!source) throw new Error('用法：workbenchctl.mjs restore <backup-file>')
+    if (!source) throw new Error('Usage: workbenchctl.mjs restore <backup-file>')
     const safety = path.join(store.dirs.backups, `pre-restore-${stampCompact()}.db`)
     const safetyInfo = store.backupTo(safety)
     const restored = store.restoreFrom(source)

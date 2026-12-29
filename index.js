@@ -44,9 +44,9 @@ function routePath(req) {
 
 async function sendThroughBridge(store, text) {
   const tokenPath = path.join(store.home, 'config', 'bridge-token.txt')
-  if (!fs.existsSync(tokenPath)) throw new Error('未找到本地桥接 token，请先启动 Chat Bridge')
+  if (!fs.existsSync(tokenPath)) throw new Error('Local bridge token not found; start Chat Bridge first')
   const token = fs.readFileSync(tokenPath, 'utf8').trim()
-  if (!token) throw new Error('本地桥接 token 为空')
+  if (!token) throw new Error('Local bridge token is empty')
   const port = Number(process.env.WORKBENCH_BRIDGE_PORT || 8765)
   let response
   try {
@@ -56,11 +56,11 @@ async function sendThroughBridge(store, text) {
       body: JSON.stringify({ text }),
     })
   } catch (err) {
-    throw new Error('本地桥接服务未运行或不可达：' + (err && err.message ? err.message : String(err)))
+    throw new Error('Local bridge service is not running or unreachable: ' + (err && err.message ? err.message : String(err)))
   }
   let data
   try { data = await response.json() } catch { data = {} }
-  if (!response.ok || !data.ok) throw new Error(data.error || `桥接服务返回 ${response.status}`)
+  if (!response.ok || !data.ok) throw new Error(data.error || `Bridge service returned ${response.status}`)
   return data
 }
 
@@ -123,8 +123,8 @@ export function apply(ctx) {
       }
       if (path === '/api/bridge/send') {
         const text = String(body.text == null ? '' : body.text).trim()
-        if (!text) throw new Error('消息不能为空')
-        if (text.length > 12000) throw new Error('消息不能超过 12000 字符')
+        if (!text) throw new Error('Message cannot be empty')
+        if (text.length > 12000) throw new Error('Message cannot exceed 12000 characters')
         const result = await sendThroughBridge(store, text)
         json(res, 200, { ok: true, bridge_send: result, state: store.getState() })
         return

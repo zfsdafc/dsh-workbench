@@ -23,10 +23,10 @@ function run(args, expectedOk = true) {
     env, encoding: 'utf8', windowsHide: true,
   })
   if (expectedOk) {
-    if (r.status !== 0) throw new Error(`命令失败：${args.join(' ')}\n${r.stderr}\n${r.stdout}`)
+    if (r.status !== 0) throw new Error(`Command failed: ${args.join(' ')}\n${r.stderr}\n${r.stdout}`)
     return r.stdout.trim() ? JSON.parse(r.stdout) : null
   }
-  if (r.status === 0) throw new Error(`命令本应失败但成功：${args.join(' ')}\n${r.stdout}`)
+  if (r.status === 0) throw new Error(`Command should have failed but succeeded: ${args.join(' ')}\n${r.stdout}`)
   return { status: r.status, stderr: r.stderr, stdout: r.stdout }
 }
 
@@ -61,8 +61,8 @@ try {
   })
 
   await test('T02 register a second GPT conversation without changing active', () => {
-    const c = run(['conv-add', '--title', '验收对话B', '--url', 'https://chatgpt.com/test-b', '--notes', '验收用'])
-    assert.equal(c.title, '验收对话B')
+    const c = run(['conv-add', '--title', 'Acceptance chat B', '--url', 'https://chatgpt.com/test-b', '--notes', 'Acceptance test'])
+    assert.equal(c.title, 'Acceptance chat B')
     assert.equal(Object.prototype.hasOwnProperty.call(c, 'quota_status'), false)
     assert.equal(c.is_active, 0)
     const s = run(['list'])
@@ -72,14 +72,14 @@ try {
   })
 
   await test('T03 switch request creates a handoff and waits for confirmation', () => {
-    const id = run(['list']).conversations.find(c => c.title === '验收对话B').id
+    const id = run(['list']).conversations.find(c => c.title === 'Acceptance chat B').id
     const sw = run(['switch', id])
     assert.equal(sw.handoff.status, 'pending_confirm')
     assert.ok(fs.existsSync(sw.handoff.path))
     const md = fs.readFileSync(sw.handoff.path, 'utf8')
     assert.ok(md.length > 500)
-    assert.ok(md.includes('验收对话B'))
-    assert.ok(md.includes('工作台'))
+    assert.ok(md.includes('Acceptance chat B'))
+    assert.ok(md.includes('Workbench'))
     const s = run(['list'])
     assert.equal(activeOf(s).length, 1)
     assert.equal(convOf(s, 'conv-handoff5').is_active, 1)
@@ -99,7 +99,7 @@ try {
   })
 
   await test('T05 confirm switch moves the single active route', () => {
-    const id = run(['list']).conversations.find(c => c.title === '验收对话B').id
+    const id = run(['list']).conversations.find(c => c.title === 'Acceptance chat B').id
     const c = run(['confirm', id])
     assert.equal(c.is_active, 1)
     assert.equal(c.pending_confirm, 0)
@@ -136,7 +136,7 @@ try {
     run(['confirm', 'conv-handoff5'])
     let s = run(['list'])
     assert.equal(activeOf(s)[0].id, 'conv-handoff5')
-    const id = s.conversations.find(c => c.title === '验收对话B').id
+    const id = s.conversations.find(c => c.title === 'Acceptance chat B').id
     const a = run(['archive', id])
     assert.equal(a.archived, 1)
     assert.equal(a.pending_confirm, 0)
@@ -158,7 +158,7 @@ try {
     const legacy = new DatabaseSync(path.join(legacyHome, 'database', 'workbench.db'))
     legacy.exec(`CREATE TABLE conversations (
       id TEXT PRIMARY KEY, title TEXT NOT NULL, url TEXT NOT NULL DEFAULT '', account_label TEXT NOT NULL DEFAULT '',
-      platform TEXT NOT NULL DEFAULT 'ChatGPT', role TEXT NOT NULL DEFAULT '设计',
+      platform TEXT NOT NULL DEFAULT 'ChatGPT', role TEXT NOT NULL DEFAULT 'Design',
       quota_status TEXT NOT NULL DEFAULT 'normal' CHECK(quota_status IN ('normal','near_limit','exhausted')),
       is_active INTEGER NOT NULL DEFAULT 0 CHECK(is_active IN (0,1)),
       pending_confirm INTEGER NOT NULL DEFAULT 0 CHECK(pending_confirm IN (0,1)),
@@ -168,7 +168,7 @@ try {
       created_at TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT ''
     )`)
     legacy.prepare("INSERT INTO conversations (id,title,url,quota_status,is_active,notes,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)")
-      .run('legacy-active', '旧库对话', 'https://chatgpt.com/c/00000000-0000-0000-0000-000000000000', 'exhausted', 1, 'keep', '2026-01-01', '2026-01-01')
+      .run('legacy-active', 'Legacy conversation', 'https://chatgpt.com/c/00000000-0000-0000-0000-000000000000', 'exhausted', 1, 'keep', '2026-01-01', '2026-01-01')
     legacy.close()
     const oldHome = env.DSH_WORKBENCH_HOME
     env.DSH_WORKBENCH_HOME = legacyHome
@@ -186,7 +186,7 @@ try {
   })
 
   await test('T10 task state update from Harness is persisted and validates enums', () => {
-    const t = run(['task-update', 'WB-001', '--execution', 'blocked', '--acceptance', 'conditional', '--release', 'not_approved', '--result', '等待本地页面与数据验收', '--evidence-path', 'docs/WB-001.md'])
+    const t = run(['task-update', 'WB-001', '--execution', 'blocked', '--acceptance', 'conditional', '--release', 'not_approved', '--result', 'Waiting for local UI and data acceptance', '--evidence-path', 'docs/WB-001.md'])
     assert.equal(t.execution_status, 'blocked')
     assert.equal(t.acceptance_status, 'conditional')
     assert.equal(t.release_status, 'not_approved')
@@ -198,9 +198,9 @@ try {
   })
 
   await test('T11 evidence path/hash registration is verifiable', () => {
-    const f = path.join(home, 'evidence-测试.md')
-    fs.writeFileSync(f, '工作台验收证据\n', 'utf8')
-    const e = run(['evidence-add', 'E-TEST', 'WB-001', '验收证据测试', f])
+    const f = path.join(home, 'evidence-test.md')
+    fs.writeFileSync(f, 'Workbench acceptance evidence\n', 'utf8')
+    const e = run(['evidence-add', 'E-TEST', 'WB-001', 'Acceptance evidence test', f])
     assert.equal(e.sha256, crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'))
     const s = run(['list'])
     assert.equal(s.evidence.find(x => x.id === 'E-TEST').sha256, e.sha256)
@@ -208,23 +208,23 @@ try {
   })
 
   await test('T12 backup and restore round-trip with integrity checks', () => {
-    run(['status', '--phase', '验收前状态', '--doing', '验收测试', '--goal', '验证工作台', '--blocker', '无', '--jobs', '无', '--next', '备份恢复测试'])
+    run(['status', '--phase', 'Pre-acceptance state', '--doing', 'Acceptance testing', '--goal', 'Verify the workbench', '--blocker', 'none', '--jobs', 'none', '--next', 'Backup restore test'])
     const backup = path.join(home, 'backup-roundtrip.db')
     const b = run(['backup', backup])
     assert.equal(b.ok, true)
     assert.ok(b.bytes > 0)
     const chk = new DatabaseSync(backup)
     try { assert.equal(chk.prepare('PRAGMA integrity_check').get().integrity_check, 'ok') } finally { chk.close() }
-    run(['status', '--phase', '验收后状态', '--doing', '已改变'])
+    run(['status', '--phase', 'Post-acceptance state', '--doing', 'Changed'])
     run(['task-update', 'WB-001', '--execution', 'done', '--acceptance', 'pass'])
     const restored = run(['restore', backup])
     assert.equal(restored.ok, true)
     const s = run(['list'])
-    assert.equal(s.harness.phase, '验收前状态')
+    assert.equal(s.harness.phase, 'Pre-acceptance state')
     assert.equal(taskOf(s, 'WB-001').execution_status, 'blocked')
     assert.equal(taskOf(s, 'WB-001').acceptance_status, 'conditional')
     assert.equal(activeOf(s)[0].id, 'conv-handoff5')
-    assert.equal(convOf(s, s.conversations.find(c => c.title === '验收对话B').id).archived, 1)
+    assert.equal(convOf(s, s.conversations.find(c => c.title === 'Acceptance chat B').id).archived, 1)
     assert.equal(s.connection && s.connection.mode, 'local_bridge')
     return backup
   })
@@ -241,14 +241,14 @@ try {
   await test('T14 local bridge status and no-quota-read are explicit in API state', () => {
     const s = run(['list'])
     assert.equal(s.connection.mode, 'local_bridge')
-    assert.ok(s.connection.note.includes('不读取 ChatGPT 额度'))
+    assert.ok(s.connection.note.includes('does not read ChatGPT quota'))
     assert.equal(s.connection.chatgpt_bridge, 'edge_extension_polling')
     assert.equal(s.connection.quota_source, 'not_read')
     assert.equal(s.bridge.connected, false)
     assert.equal(s.bridge.messages.length, 0)
     const active = s.active_conversation
     assert.equal(active.connected_verified, 0)
-    return `${active.title} · bridge=${s.connection.mode} · 未读取额度`
+    return `${active.title} · bridge=${s.connection.mode} · quota not read`
   })
 
   await test('T15 bridge messages and live route heartbeat are exposed from SQLite', () => {
@@ -262,7 +262,7 @@ try {
       db.prepare('INSERT INTO bridge_messages (thread_id,conversation_id,direction,role,text,status,created_at) VALUES (?,?,?,?,?,?,?)')
         .run(thread, 'conv-handoff5', 'outgoing', 'user', 'hello', 'pending', new Date().toISOString())
       db.prepare('INSERT INTO bridge_messages (thread_id,conversation_id,direction,role,text,status,created_at) VALUES (?,?,?,?,?,?,?)')
-        .run(thread, 'conv-handoff5', 'incoming', 'assistant', '收到', 'received', new Date().toISOString())
+        .run(thread, 'conv-handoff5', 'incoming', 'assistant', 'Received', 'received', new Date().toISOString())
     } finally { db.close() }
     const s = run(['list'])
     assert.equal(s.bridge.available, true)
@@ -271,7 +271,7 @@ try {
     assert.equal(s.bridge.incoming_count, 1)
     assert.equal(s.bridge.messages.length, 2)
     assert.equal(s.bridge.messages[0].direction, 'outgoing')
-    assert.equal(s.bridge.messages[1].text, '收到')
+    assert.equal(s.bridge.messages[1].text, 'Received')
     return 'fresh route=connected; pending/incoming/messages exposed'
   })
 

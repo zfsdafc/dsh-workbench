@@ -144,7 +144,7 @@ lib/store.mjs ──► ~/.dsh-workbench/database/workbench.db   (SQLite, WAL)
 | `bin/workbenchctl.mjs` | CLI for an agent or maintainer to write status, tasks, evidence and to back up/restore. |
 | `package.json`, `cordis.patch.yml` | DSH bundle manifest and loader patch. |
 | `locale/*.json`, `icon.svg` | Plugin metadata and sidebar icon. |
-| `docs/DETAIL.md` | Longer design notes (Chinese). |
+| `docs/DETAIL.md` | Longer design notes. |
 
 Tables: `projects`, `tasks`, `conversations`, `handoffs`, `issues`, `evidence`, `events`, `harness_status`, plus `bridge_routes` and `bridge_messages` when the optional bridge is used. SQLite is the single source of truth; Markdown handoffs and evidence files are archival artifacts.
 
@@ -165,7 +165,7 @@ There is no CI configuration yet; the test is a single dependency-free script (N
 - Single user, local only. No multi-user auth, encryption at rest, or network-exposure hardening. Do not expose DSH to an untrusted network and treat this console as a security boundary.
 - The optional browser bridge is a prototype based on browser DOM automation, not an official API; it works with an already-open ChatGPT page and its selectors may break when that page changes. It is **not part of this repository**.
 - Evidence records are references and hashes only. A recorded SHA-256 is not a signature and does not prove who produced the evidence.
-- UI strings are primarily Chinese; the data model and API are language-neutral.
+- The UI, CLI messages, handoff packages and documentation are in English. The data model and API are language-neutral.
 - This project is not affiliated with or endorsed by OpenAI, GitHub or DeepSeek. "ChatGPT", "DeepSeek" and "Harness" are trademarks of their respective owners.
 
 ## License
